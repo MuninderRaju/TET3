@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TG TET History (6-8) - Final Fix</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 0; background-color: #f4f6f9; display: flex; flex-direction: column; height: 100vh; }
+        header { background-color: #4e342e; color: white; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .timer { background: #fff; color: #d84315; padding: 5px 10px; border-radius: 4px; font-weight: bold; }
+        .main-container { display: flex; flex: 1; overflow: hidden; flex-direction: column; }
+        .question-area { flex: 1; padding: 20px; overflow-y: auto; background: white; }
+        .q-eng { font-size: 1.1rem; font-weight: bold; color: #3e2723; margin-bottom: 5px; }
+        .q-tel { font-size: 1rem; color: #5d4037; margin-bottom: 20px; }
+        .option-label { display: block; padding: 10px; border: 1px solid #ddd; margin-bottom: 10px; border-radius: 5px; cursor: pointer; background: #fff; }
+        .active-option { background-color: #e3f2fd; border-color: #2196f3; }
+        .correct-answer { background-color: #d4edda !important; border-color: #28a745 !important; }
+        .wrong-answer { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+        .buttons-container { padding: 10px; display: flex; gap: 10px; background: #eee; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 5px; color: white; font-weight: bold; font-size: 1rem; }
+        .btn-clear { background: #795548; }
+        .btn-save { background: #2e7d32; }
+        .btn-submit { background: #c62828; }
+        
+        /* Debug Error Message */
+        #error-msg { display: none; color: red; padding: 20px; text-align: center; font-weight: bold; border: 2px solid red; margin: 10px; background: #ffebee; }
+
+        /* Mobile Adjustments */
+        @media (min-width: 768px) {
+            .main-container { flex-direction: row; }
+            .question-area { flex: 3; border-right: 1px solid #ccc; }
+            .sidebar { flex: 1; max-width: 300px; display: flex; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>TG TET History (40 Q)</div>
+    <div class="timer" id="timer">15:00</div>
+</header>
+
+<div id="error-msg"></div>
+
+<div class="main-container">
+    <div class="question-area">
+        <div style="margin-bottom:10px; font-weight:bold; color:#555;">Q.No: <span id="q-number">1</span></div>
+        
+        <div class="q-eng" id="q-text-en">Loading...</div>
+        <div class="q-tel" id="q-text-te">Please wait...</div>
+
+        <div id="options-box"></div>
+    </div>
+
+    <div class="buttons-container">
+        <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
+        <button class="btn btn-save" onclick="saveAndNext()">Next</button>
+        <button class="btn btn-submit" onclick="submitExam()">Submit</button>
+    </div>
+</div>
+
+<script>
+    // Error Handling: If script fails, this will show the error on screen
+    window.onerror = function(msg, url, line) {
+        const errorBox = document.getElementById('error-msg');
+        errorBox.style.display = 'block';
+        errorBox.innerHTML = "⚠️ Error: " + msg + "<br>Line: " + line + "<br>Please check code copy.";
+    };
+
+    // --- DATA START ---
+    const questions = [
+        { q_en: "1. The study of coins is called:", q_te: "1. నాణేల గురించి అధ్యయనం చేసే శాస్త్రాన్ని ఏమంటారు?", options_en: ["Epigraphy", "Numismatics", "Archaeology", "Calligraphy"], options_te: ["ఎపిగ్రఫీ", "న్యూమిస్మాటిక్స్", "ఆర్కియాలజీ", "కాలిగ్రఫీ"], ans: 1 },
+        { q_en: "2. The Great Bath was found in which Indus Valley city?", q_te: "2. సింధు నాగరికతలో 'మహా స్నాన వాటిక' ఎక్కడ బయల్పడింది?", options_en: ["Harappa", "Mohenjo-daro", "Lothal", "Kalibangan"], options_te: ["హరప్పా", " మొహంజో-దారో", "లోథాల్", "కాళీబంగన్"], ans: 1 },
+        { q_en: "3. Who wrote the book 'Indica'?", q_te: "3. 'ఇండికా' గ్రంథ రచయిత ఎవరు?", options_en: ["Kautilya", "Megasthenes", "Ashoka", "Chandragupta"], options_te: ["కౌటిల్యుడు", "మెగస్తనీస్", "అశోకుడు", "చంద్రగుప్తుడు"], ans: 1 },
+        { q_en: "4. The founder of the Maurya Dynasty was:", q_te: "4. మౌర్య సామ్రాజ్య స్థాపకుడు ఎవరు?", options_en: ["Ashoka", "Bindusara", "Chandragupta Maurya", "Bimbisara"], options_te: ["అశోకుడు", "బిందుసారుడు", "చంద్రగుప్త మౌర్యుడు", "బింబిసారుడు"], ans: 2 },
+        { q_en: "5. Gautama Buddha attained enlightenment at:", q_te: "5. గౌతమ బుద్ధునికి జ్ఞానోదయం జరిగిన ప్రదేశం:", options_en: ["Lumbini", "Bodh Gaya", "Sarnath", "Kushinagar"], options_te: ["లుంబిని", "బోధ్ గయ", "సారనాథ్", "కుషినగర్"], ans: 1 },
+        { q_en: "6. The capital of Satavahanas was:", q_te: "6. శాతవాహనుల రాజధాని:", options_en: ["Warangal", "Kotilingala / Paithan", "Hyderabad", "Vijayawada"], options_te: ["వరంగల్", "కోటిలింగాల / పైఠాన్", "హైదరాబాద్", "విజయవాడ"], ans: 1 },
+        { q_en: "7. Who was the greatest ruler of Satavahanas?", q_te: "7. శాతవాహన రాజులలో గొప్పవాడు ఎవరు?", options_en: ["Simuka", "Gautamiputra Satakarni", "Yagnasri Satakarni", "Pulomavi"], options_te: ["శీముకుడు", "గౌతమీపుత్ర శాతకర్ణి", "యజ్ఞశ్రీ శాతకర్ణి", "పులోమావి"], ans: 1 },
+        { q_en: "8. The Kakatiya capital was shifted from Hanumakonda to:", q_te: "8. కాకతీయులు తమ రాజధానిని హన్మకొండ నుండి ఎక్కడికి మార్చారు?", options_en: ["Amaravati", "Orugallu (Warangal)", "Golconda", "Raichur"], options_te: ["అమరావతి", "ఓరుగల్లు (వరంగల్)", "గోల్కొండ", "రాయచూర్"], ans: 1 },
+        { q_en: "9. Who built the Ramappa Temple?", q_te: "9. రామప్ప దేవాలయాన్ని ఎవరు నిర్మించారు?", options_en: ["Rudrama Devi", "Recharla Rudra", "Ganapati Deva", "Prataparudra"], options_te: ["రుద్రమ దేవి", "రేచర్ల రుద్రుడు", "గణపతి దేవుడు", "ప్రతాపరుద్రుడు"], ans: 1 },
+        { q_en: "10. The famous female ruler of Kakatiya dynasty:", q_te: "10. కాకతీయ వంశంలో ప్రసిద్ధ మహిళా పాలకురాలు:", options_en: ["Rani Mangammal", "Rudrama Devi", "Ahilyabai", "Lakshmi Bai"], options_te: ["రాణి మంగమ్మ", "రుద్రమ దేవి", "అహల్యాబాయి", "లక్ష్మీబాయి"], ans: 1 },
+        { q_en: "11. Thousand Pillar Temple is located in:", q_te: "11. వేయి స్తంభాల గుడి ఎక్కడ ఉంది?", options_en: ["Hanamkonda", "Warangal Fort", "Palampet", "Bhadrachalam"], options_te: ["హన్మకొండ", "వరంగల్ కోట", "పాలంపేట", "భద్రాచలం"], ans: 0 },
+        { q_en: "12. Who founded the Qutb Shahi dynasty?", q_te: "12. కుతుబ్ షాహీ వంశ స్థాపకుడు ఎవరు?", options_en: ["Ibrahim Quli", "Sultan Quli Qutb Shah", "Md. Quli Qutb Shah", "Tana Shah"], options_te: ["ఇబ్రహీం కులీ", "సుల్తాన్ కులీ కుతుబ్ షా", "మహమ్మద్ కులీ కుతుబ్ షా", "తానీషా"], ans: 1 },
+        { q_en: "13. Charminar was built in the year:", q_te: "13. చార్మినార్ ఏ సంవత్సరంలో నిర్మించబడింది?", options_en: ["1591", "1565", "1498", "1687"], options_te: ["1591", "1565", "1498", "1687"], ans: 0 },
+        { q_en: "14. Who is known as 'Andhra Bhoja'?", q_te: "14. 'ఆంధ్ర భోజుడు' అని ఎవరిని పిలుస్తారు?", options_en: ["Rajaraja Narendra", "Sri Krishnadevaraya", "Ganapati Deva", "Pulakesin II"], options_te: ["రాజరాజ నరేంద్రుడు", "శ్రీకృష్ణదేవరాయలు", "గణపతి దేవుడు", "రెండవ పులకేశి"], ans: 1 },
+        { q_en: "15. The Battle of Talikota (Rakshasi-Tangadi) took place in:", q_te: "15. తల్లికోట యుద్ధం (రక్షసి-తంగడి) ఎప్పుడు జరిగింది?", options_en: ["1526", "1565", "1757", "1761"], options_te: ["1526", "1565", "1757", "1761"], ans: 1 },
+        { q_en: "16. The founder of Mughal Empire in India:", q_te: "16. భారతదేశంలో మొఘల్ సామ్రాజ్య స్థాపకుడు:", options_en: ["Akbar", "Babur", "Humayun", "Shah Jahan"], options_te: ["అక్బర్", "బాబర్", "హుమాయున్", "షారుజహాన్"], ans: 1 },
+        { q_en: "17. Who built the Red Fort in Delhi?", q_te: "17. ఢిల్లీలోని ఎర్రకోటను ఎవరు నిర్మించారు?", options_en: ["Akbar", "Jahangir", "Shah Jahan", "Aurangzeb"], options_te: ["అక్బర్", "జహంగీర్", "షారుజహాన్", "ఔరంగజేబు"], ans: 2 },
+        { q_en: "18. Vasco da Gama reached India at:", q_te: "18. వాస్కో డి గామా భారతదేశంలో ఎక్కడ అడుగుపెట్టాడు?", options_en: ["Goa", "Calicut", "Mumbai", "Chennai"], options_te: ["గోవా", "కాలికట్", "ముంబై", "చెన్నై"], ans: 1 },
+        { q_en: "19. The First War of Indian Independence occurred in:", q_te: "19. ప్రథమ స్వాతంత్ర్య సంగ్రామం (సిపాయిల తిరుగుబాటు) ఎప్పుడు జరిగింది?", options_en: ["1857", "1947", "1905", "1885"], options_te: ["1857", "1947", "1905", "1885"], ans: 0 },
+        { q_en: "20. Who was the hero of 1857 revolt in Hyderabad?", q_te: "20. హైదరాబాద్‌లో 1857 తిరుగుబాటు వీరుడు ఎవరు?", options_en: ["Ramji Gond", "Turrebaz Khan", "Komaram Bheem", "Alluri Sitarama Raju"], options_te: ["రాంజీ గోండ్", "తుర్రేబాజ్ ఖాన్", "కొమురం భీమ్", "అల్లూరి సీతారామరాజు"], ans: 1 },
+        { q_en: "21. Indian National Congress was founded in:", q_te: "21. భారత జాతీయ కాంగ్రెస్ ఎప్పుడు స్థాపించబడింది?", options_en: ["1885", "1905", "1920", "1947"], options_te: ["1885", "1905", "1920", "1947"], ans: 0 },
+        { q_en: "22. 'Vande Mataram' movement started in reaction to:", q_te: "22. 'వందేమాతరం' ఉద్యమం దేనికి వ్యతిరేకంగా జరిగింది?", options_en: ["Salt Tax", "Partition of Bengal (1905)", "Jallianwala Bagh", "Simon Commission"], options_te: ["ఉప్పు పన్ను", "బెంగాల్ విభజన (1905)", "జలియన్ వాలా బాగ్", "సైమన్ కమిషన్"], ans: 1 },
+        { q_en: "23. Who gave the slogan 'Do or Die'?", q_te: "23. 'చావో రేవో' (Do or Die) నినాదం ఇచ్చింది ఎవరు?", options_en: ["Subhash Chandra Bose", "Mahatma Gandhi", "Nehru", "Bhagat Singh"], options_te: ["సుభాష్ చంద్ర బోస్", "మహాత్మా గాంధీ", "నెహ్రూ", "భగత్ సింగ్"], ans: 1 },
+        { q_en: "24. Telangana Armed Struggle was against:", q_te: "24. తెలంగాణ సాయుధ పోరాటం ఎవరికి వ్యతిరేకంగా జరిగింది?", options_en: ["British", "Nizam and Landlords (Doras)", "French", "Marathas"], options_te: ["బ్రిటిష్ వారు", "నిజాం మరియు భూస్వాములు (దొరలు)", "ఫ్రెంచ్ వారు", "మరాఠాలు"], ans: 1 },
+        { q_en: "25. Who wrote 'Ma Bhoomi' drama?", q_te: "25. 'మా భూమి' నాటకాన్ని ఎవరు రచించారు?", options_en: ["Sunkara Satyanarayana", "Kaloji", "Dasarathi", "Sri Sri"], options_te: ["సుంకర సత్యనారాయణ", "కాళోజీ", "దాశరథి", "శ్రీ శ్రీ"], ans: 0 },
+        { q_en: "26. Who founded 'Brahma Samaj'?", q_te: "26. 'బ్రహ్మ సమాజం' స్థాపకుడు ఎవరు?", options_en: ["Swami Vivekananda", "Raja Ram Mohan Roy", "Dayananda Saraswati", "Ishwar Chandra Vidyasagar"], options_te: ["స్వామి వివేకానంద", "రాజా రామ్ మోహన్ రాయ్", "దయానంద సరస్వతి", "ఈశ్వర్ చంద్ర విద్యాసాగర్"], ans: 1 },
+        { q_en: "27. Who is called the 'Iron Man of India'?", q_te: "27. 'ఉక్కు మనిషి' (Iron Man of India) అని ఎవరిని పిలుస్తారు?", options_en: ["Nehru", "Sardar Vallabhbhai Patel", "Bose", "Ambedkar"], options_te: ["నెహ్రూ", "సర్దార్ వల్లభ్ భాయ్ పటేల్", "బోస్", "అంబేద్కర్"], ans: 1 },
+        { q_en: "28. 'Jal Jungle Jameen' slogan was given by:", q_te: "28. 'జల్ జంగిల్ జమీన్' నినాదాన్ని ఇచ్చింది ఎవరు?", options_en: ["Birsa Munda", "Komaram Bheem", "Alluri", "Chakali Ailamma"], options_te: ["బిర్సా ముండా", "కొమురం భీమ్", "అల్లూరి", "చాకలి ఐలమ్మ"], ans: 1 },
+        { q_en: "29. Who led the Rampa Rebellion?", q_te: "29. రంప పితూరీ (తిరుగుబాటు) కి నాయకత్వం వహించింది ఎవరు?", options_en: ["Komaram Bheem", "Alluri Sitarama Raju", "Tanguturi Prakasam", "Potti Sreeramulu"], options_te: ["కొమురం భీమ్", "అల్లూరి సీతారామరాజు", "టంగుటూరి ప్రకాశం", "పొట్టి శ్రీరాములు"], ans: 1 },
+        { q_en: "30. Hyderabad State merged into Indian Union in:", q_te: "30. హైదరాబాద్ సంస్థానం భారత యూనియన్‌లో ఎప్పుడు కలిసింది?", options_en: ["1947 Aug 15", "1948 Sept 17", "1950 Jan 26", "1956 Nov 1"], options_te: ["1947 ఆగస్టు 15", "1948 సెప్టెంబర్ 17", "1950 జనవరి 26", "1956 నవంబర్ 1"], ans: 1 },
+        { q_en: "31. The imaginary lines running from North to South are:", q_te: "31. ఉత్తర దక్షిణ ధృవాలను కలుపుతూ గీసిన ఊహారేఖలు:", options_en: ["Latitudes", "Longitudes", "Equator", "Tropics"], options_te: ["అక్షాంశాలు", "రేఖాంశాలు", "భూమధ్య రేఖ", "ఆయన రేఖలు"], ans: 1 },
+        { q_en: "32. The rotation of earth causes:", q_te: "32. భూభ్రమణం (Rotation) వల్ల ఏం ఏర్పడతాయి?", options_en: ["Seasons", "Day and Night", "Eclipses", "Tides"], options_te: ["రుతువులు", "పగలు మరియు రాత్రి", "గ్రహణాలు", "ఆటుపోట్లు"], ans: 1 },
+        { q_en: "33. Who is the author of 'Arthashastra'?", q_te: "33. 'అర్థశాస్త్రం' గ్రంథ రచయిత ఎవరు?", options_en: ["Kautilya (Chanakya)", "Megasthenes", "Visakhadatta", "Kalidasa"], options_te: ["కౌటిల్యుడు (చాణక్య)", "మెగస్తనీస్", "విశాఖదత్తుడు", "కాళిదాసు"], ans: 0 },
+        { q_en: "34. The Bhakti Saint who wrote 'Ramadasu Keerthanalu':", q_te: "34. 'రామదాసు కీర్తనలు' రచించిన భక్త కవి ఎవరు?", options_en: ["Annamayya", "Kancharla Gopanna", "Tyagaraja", "Potana"], options_te: ["అన్నమయ్య", "కంచర్ల గోపన్న (రామదాసు)", "త్యాగరాజు", "పోతన"], ans: 1 },
+        { q_en: "35. Medaram Jatara is celebrated in honor of:", q_te: "35. మేడారం జాతర ఎవరిని స్మరిస్తూ జరుపుకుంటారు?", options_en: ["Sammakka Saralamma", "Renuka Ellamma", "Maisamma", "Pochamma"], options_te: ["సమ్మక్క సారలమ్మ", "రేణుక ఎల్లమ్మ", "మైసమ్మ", "పోచమ్మ"], ans: 0 },
+        { q_en: "36. Sir Arthur Cotton built a barrage on which river?", q_te: "36. సర్ ఆర్థర్ కాటన్ ఏ నదిపై బ్యారేజీని నిర్మించారు?", options_en: ["Krishna", "Godavari", "Penna", "Kaveri"], options_te: ["కృష్ణ", "గోదావరి", "పెన్నా", "కావేరి"], ans: 1 },
+        { q_en: "37. Who was the first Chief Minister of Hyderabad State?", q_te: "37. హైదరాబాద్ రాష్ట్ర మొదటి ముఖ్యమంత్రి ఎవరు?", options_en: ["Burgula Ramakrishna Rao", "Neelam Sanjiva Reddy", "P.V. Narasimha Rao", "Marri Chenna Reddy"], options_te: ["బూర్గుల రామకృష్ణారావు", "నీలం సంజీవరెడ్డి", "పి.వి. నరసింహారావు", "మర్రి చెన్నారెడ్డి"], ans: 0 },
+        { q_en: "38. The preamble of Indian Constitution starts with:", q_te: "38. భారత రాజ్యాంగ పీఠిక ఏ పదాలతో మొదలవుతుంది?", options_en: ["We the People of India", "Satyameva Jayate", "Vande Mataram", "Jai Hind"], options_te: ["భారత ప్రజలమైన మేము", "సత్యమేవ జయతే", "వందేమాతరం", "జై హింద్"], ans: 0 },
+        { q_en: "39. Right to Vote in India is given at the age of:", q_te: "39. భారతదేశంలో ఓటు హక్కు ఏ వయసులో లభిస్తుంది?", options_en: ["21 years", "18 years", "25 years", "16 years"], options_te: ["21 ఏళ్లు", "18 ఏళ్లు", "25 ఏళ్లు", "16 ఏళ్లు"], ans: 1 },
+        { q_en: "40. Who is the head of Gram Panchayat?", q_te: "40. గ్రామ పంచాయతీకి అధిపతి ఎవరు?", options_en: ["VRO", "Sarpanch", "MPTC", "ZPTC"], options_te: ["VRO", "సర్పంచ్", "MPTC", "ZPTC"], ans: 1 }
+    ];
+    // --- DATA END ---
+
+    let currentQIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let timeLeft = 900; // 15 mins
+    let timerInterval;
+
+    function loadQuestion(index) {
+        currentQIndex = index;
+        document.getElementById('q-number').innerText = index + 1;
+        document.getElementById('q-text-en').innerText = questions[index].q_en;
+        document.getElementById('q-text-te').innerText = questions[index].q_te;
+
+        const box = document.getElementById('options-box');
+        box.innerHTML = '';
+
+        questions[index].options_en.forEach((opt, i) => {
+            let selectedClass = userAnswers[index] === i ? 'active-option' : '';
+            box.innerHTML += `
+            <label class="option-label ${selectedClass}" onclick="selectOption(${i})">
+                <input type="radio" name="opt" ${userAnswers[index] === i ? 'checked' : ''}>
+                <b>${opt}</b><br>
+                <small>${questions[index].options_te[i]}</small>
+            </label>`;
+        });
+    }
+
+    function selectOption(i) {
+        userAnswers[currentQIndex] = i;
+        loadQuestion(currentQIndex); // Refresh to show selection
+    }
+
+    function saveAndNext() {
+        if (currentQIndex < questions.length - 1) loadQuestion(currentQIndex + 1);
+        else alert("Last Question!");
+    }
+
+    function clearResponse() {
+        userAnswers[currentQIndex] = null;
+        loadQuestion(currentQIndex);
+    }
+
+    function submitExam() {
+        clearInterval(timerInterval);
+        let score = 0;
+        questions.forEach((q, i) => { if(userAnswers[i] === q.ans) score++; });
+        
+        let html = `<h2>Exam Result</h2>
+                    <h1>${score} / ${questions.length}</h1>
+                    <button class='btn btn-save' onclick='location.reload()'>Restart</button>
+                    <hr><h3>Review Answers:</h3>`;
+        
+        // Simple Review
+        questions.forEach((q, i) => {
+            let color = (userAnswers[i] === q.ans) ? 'green' : 'red';
+            html += `<div style='text-align:left; border-bottom:1px solid #ccc; padding:10px;'>
+                        <p>Q${i+1}: ${q.q_en} <b style='color:${color}'>${userAnswers[i] === q.ans ? "Correct" : "Wrong"}</b></p>
+                        <p>Answer: <b>${q.options_en[q.ans]}</b></p>
+                     </div>`;
+        });
+        
+        document.querySelector('.main-container').innerHTML = html;
+        document.querySelector('.main-container').style.overflowY = 'auto';
+    }
+
+    // Start
+    loadQuestion(0);
+    timerInterval = setInterval(() => {
+        let m = Math.floor(timeLeft / 60);
+        let s = timeLeft % 60;
+        document.getElementById('timer').innerText = m + ":" + (s < 10 ? "0" : "") + s;
+        if (timeLeft-- <= 0) submitExam();
+    }, 1000);
+
+</script>
+</body>
+</html>
