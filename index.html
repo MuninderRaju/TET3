@@ -3,71 +3,174 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TG TET History (6-8) - Final Fix</title>
+    <title>TG TET History (Universal Layout)</title>
     <style>
-        body { font-family: sans-serif; margin: 0; padding: 0; background-color: #f4f6f9; display: flex; flex-direction: column; height: 100vh; }
-        header { background-color: #4e342e; color: white; padding: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .timer { background: #fff; color: #d84315; padding: 5px 10px; border-radius: 4px; font-weight: bold; }
-        .main-container { display: flex; flex: 1; overflow: hidden; flex-direction: column; }
-        .question-area { flex: 1; padding: 20px; overflow-y: auto; background: white; }
-        .q-eng { font-size: 1.1rem; font-weight: bold; color: #3e2723; margin-bottom: 5px; }
-        .q-tel { font-size: 1rem; color: #5d4037; margin-bottom: 20px; }
-        .option-label { display: block; padding: 10px; border: 1px solid #ddd; margin-bottom: 10px; border-radius: 5px; cursor: pointer; background: #fff; }
-        .active-option { background-color: #e3f2fd; border-color: #2196f3; }
-        .correct-answer { background-color: #d4edda !important; border-color: #28a745 !important; }
-        .wrong-answer { background-color: #f8d7da !important; border-color: #dc3545 !important; }
-        .buttons-container { padding: 10px; display: flex; gap: 10px; background: #eee; }
-        .btn { flex: 1; padding: 12px; border: none; border-radius: 5px; color: white; font-weight: bold; font-size: 1rem; }
-        .btn-clear { background: #795548; }
-        .btn-save { background: #2e7d32; }
-        .btn-submit { background: #c62828; }
+        /* --- UNIVERSAL STYLES (Desktop First) --- */
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background-color: #f4f6f9; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
         
-        /* Debug Error Message */
-        #error-msg { display: none; color: red; padding: 20px; text-align: center; font-weight: bold; border: 2px solid red; margin: 10px; background: #ffebee; }
+        /* Header */
+        header { background-color: #4e342e; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; height: 50px; flex-shrink: 0; }
+        .timer { background: #fff; color: #d84315; padding: 5px 15px; border-radius: 4px; font-weight: bold; font-size: 1.1rem; }
 
-        /* Mobile Adjustments */
-        @media (min-width: 768px) {
-            .main-container { flex-direction: row; }
-            .question-area { flex: 3; border-right: 1px solid #ccc; }
-            .sidebar { flex: 1; max-width: 300px; display: flex; flex-direction: column; }
+        /* Main Container */
+        .main-container { display: flex; flex: 1; height: calc(100vh - 50px); overflow: hidden; }
+
+        /* --- LEFT SIDE (Question Area) --- */
+        .question-area { 
+            flex: 3; /* Takes 75% width on desktop */
+            background: white; 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            border-right: 2px solid #ddd;
+            overflow-y: auto;
+        }
+
+        .q-header { font-weight: bold; color: #555; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .q-text-en { font-size: 1.2rem; font-weight: bold; color: #3e2723; margin-bottom: 5px; }
+        .q-text-te { font-size: 1.1rem; color: #5d4037; margin-bottom: 20px; line-height: 1.5; }
+
+        .options-box { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+        
+        .option-label { 
+            display: flex; align-items: flex-start; padding: 12px; 
+            border: 1px solid #ddd; border-radius: 6px; cursor: pointer; 
+            background: #fff; transition: 0.2s; 
+        }
+        .option-label:hover { background-color: #efebe9; }
+        .option-label input { margin-right: 15px; margin-top: 5px; transform: scale(1.3); }
+
+        /* Left Side Buttons (Clear & Next) */
+        .left-buttons { 
+            margin-top: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            padding-top: 15px; 
+            border-top: 1px solid #eee; 
+        }
+
+        /* --- RIGHT SIDE (Sidebar) --- */
+        .sidebar { 
+            flex: 1; /* Takes 25% width on desktop */
+            background: #d7ccc8; 
+            display: flex; 
+            flex-direction: column; 
+            max-width: 350px;
+            border-left: 1px solid #aaa;
+        }
+
+        .candidate-info { padding: 15px; background: #bcaaa4; text-align: center; color: #3e2723; border-bottom: 1px solid #8d6e63; }
+        
+        .palette-container { flex: 1; padding: 15px; overflow-y: auto; }
+        .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .q-num { 
+            aspect-ratio: 1; display: flex; justify-content: center; align-items: center; 
+            background: white; border: 1px solid #8d6e63; border-radius: 4px; 
+            cursor: pointer; font-weight: bold; color: #3e2723;
+        }
+
+        /* Status Colors */
+        .answered { background-color: #2e7d32; color: white; border-color: #2e7d32; }
+        .not-answered { background-color: #c62828; color: white; border-color: #c62828; }
+        .current-q { border: 2px solid #000; box-shadow: 0 0 5px #333; transform: scale(1.1); }
+        .correct-answer { background-color: #d4edda; border: 1px solid #28a745; }
+        .wrong-answer { background-color: #f8d7da; border: 1px solid #dc3545; }
+
+        /* Right Side Button (Submit) */
+        .sidebar-footer { padding: 15px; background: white; border-top: 1px solid #ccc; }
+
+        /* Buttons Styling */
+        .btn { padding: 12px 20px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; color: white; font-size: 1rem; }
+        .btn-clear { background: #795548; }
+        .btn-next { background: #2e7d32; }
+        .btn-submit { background: #c62828; width: 100%; }
+
+        /* Footer */
+        .footer-credit { 
+            background: #3e2723; color: #ffccbc; text-align: center; 
+            padding: 5px; font-size: 0.8rem; flex-shrink: 0; 
+        }
+
+        /* Result Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: white; padding: 30px; border-radius: 8px; width: 90%; max-width: 400px; text-align: center; }
+
+        /* --- MOBILE RESPONSIVE (Phone Only) --- */
+        @media screen and (max-width: 768px) {
+            .main-container { flex-direction: column; height: auto; overflow: visible; }
+            body { height: auto; overflow-y: auto; }
+            
+            .question-area { flex: none; height: auto; border-right: none; border-bottom: 5px solid #8d6e63; }
+            .sidebar { flex: none; height: auto; max-width: 100%; border-left: none; }
+            .palette-container { max-height: 250px; }
+            .left-buttons { position: sticky; bottom: 0; background: white; z-index: 10; padding-bottom: 10px; }
         }
     </style>
 </head>
 <body>
 
 <header>
-    <div>TG TET History (40 Q)</div>
+    <div>TG TET History (6-8)</div>
     <div class="timer" id="timer">15:00</div>
 </header>
 
-<div id="error-msg"></div>
-
 <div class="main-container">
     <div class="question-area">
-        <div style="margin-bottom:10px; font-weight:bold; color:#555;">Q.No: <span id="q-number">1</span></div>
+        <div class="q-header">
+            Question No: <span id="q-number">1</span>
+            <span id="review-mode-badge" style="display:none; color:orange; margin-left:10px;">(Review Mode)</span>
+        </div>
         
-        <div class="q-eng" id="q-text-en">Loading...</div>
-        <div class="q-tel" id="q-text-te">Please wait...</div>
+        <div class="q-text-en" id="q-en">Loading...</div>
+        <div class="q-text-te" id="q-te">Please wait...</div>
 
-        <div id="options-box"></div>
+        <div class="options-box" id="options-box"></div>
+
+        <div class="left-buttons">
+            <button class="btn btn-clear" id="btn-clear" onclick="clearResponse()">Clear Response</button>
+            <button class="btn btn-next" id="btn-next" onclick="saveAndNext()">Save & Next</button>
+        </div>
     </div>
 
-    <div class="buttons-container">
-        <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
-        <button class="btn btn-save" onclick="saveAndNext()">Next</button>
-        <button class="btn btn-submit" onclick="submitExam()">Submit</button>
+    <div class="sidebar">
+        <div class="candidate-info">
+            <strong>History Aspirant</strong>
+        </div>
+        
+        <div class="palette-container">
+            <div style="margin-bottom:10px; font-weight:bold; font-size:0.9rem;">Question Palette:</div>
+            <div class="palette-grid" id="palette-box"></div>
+            
+            <div style="margin-top:15px; font-size:0.8rem; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <span style="color:#2e7d32;">■ Answered</span>
+                <span style="color:#c62828;">■ Not Answered</span>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="btn btn-submit" id="btn-submit" onclick="submitExam()">SUBMIT EXAM</button>
+            <button class="btn btn-next" id="btn-restart" style="display:none; width:100%;" onclick="location.reload()">Start New Exam</button>
+        </div>
+    </div>
+</div>
+
+<div class="footer-credit">
+    Designed by: <strong>A. MUNINDER RAJU</strong>, Gazetted HM, ZPHS CHINCHOLI (B)
+</div>
+
+<div id="resultModal" class="modal">
+    <div class="modal-content">
+        <h2>Exam Completed!</h2>
+        <h1 style="color:#2e7d32; font-size:3rem; margin:10px 0;" id="score">0</h1>
+        <p id="percentage"></p>
+        <hr>
+        <button class="btn btn-clear" style="width:100%; margin-bottom:10px;" onclick="startReview()">Review Answers</button>
+        <button class="btn btn-next" style="width:100%;" onclick="location.reload()">Retake Exam</button>
     </div>
 </div>
 
 <script>
-    // Error Handling: If script fails, this will show the error on screen
-    window.onerror = function(msg, url, line) {
-        const errorBox = document.getElementById('error-msg');
-        errorBox.style.display = 'block';
-        errorBox.innerHTML = "⚠️ Error: " + msg + "<br>Line: " + line + "<br>Please check code copy.";
-    };
-
-    // --- DATA START ---
+    // --- 40 QUESTIONS DATA ---
     const questions = [
         { q_en: "1. The study of coins is called:", q_te: "1. నాణేల గురించి అధ్యయనం చేసే శాస్త్రాన్ని ఏమంటారు?", options_en: ["Epigraphy", "Numismatics", "Archaeology", "Calligraphy"], options_te: ["ఎపిగ్రఫీ", "న్యూమిస్మాటిక్స్", "ఆర్కియాలజీ", "కాలిగ్రఫీ"], ans: 1 },
         { q_en: "2. The Great Bath was found in which Indus Valley city?", q_te: "2. సింధు నాగరికతలో 'మహా స్నాన వాటిక' ఎక్కడ బయల్పడింది?", options_en: ["Harappa", "Mohenjo-daro", "Lothal", "Kalibangan"], options_te: ["హరప్పా", " మొహంజో-దారో", "లోథాల్", "కాళీబంగన్"], ans: 1 },
@@ -110,46 +213,81 @@
         { q_en: "39. Right to Vote in India is given at the age of:", q_te: "39. భారతదేశంలో ఓటు హక్కు ఏ వయసులో లభిస్తుంది?", options_en: ["21 years", "18 years", "25 years", "16 years"], options_te: ["21 ఏళ్లు", "18 ఏళ్లు", "25 ఏళ్లు", "16 ఏళ్లు"], ans: 1 },
         { q_en: "40. Who is the head of Gram Panchayat?", q_te: "40. గ్రామ పంచాయతీకి అధిపతి ఎవరు?", options_en: ["VRO", "Sarpanch", "MPTC", "ZPTC"], options_te: ["VRO", "సర్పంచ్", "MPTC", "ZPTC"], ans: 1 }
     ];
-    // --- DATA END ---
 
     let currentQIndex = 0;
     let userAnswers = new Array(questions.length).fill(null);
-    let timeLeft = 900; // 15 mins
+    let timeLeft = 900; 
     let timerInterval;
+    let isReviewMode = false;
 
+    // --- FUNCTIONS ---
     function loadQuestion(index) {
         currentQIndex = index;
         document.getElementById('q-number').innerText = index + 1;
-        document.getElementById('q-text-en').innerText = questions[index].q_en;
-        document.getElementById('q-text-te').innerText = questions[index].q_te;
+        document.getElementById('q-en').innerText = questions[index].q_en;
+        document.getElementById('q-te').innerText = questions[index].q_te;
 
         const box = document.getElementById('options-box');
         box.innerHTML = '';
 
         questions[index].options_en.forEach((opt, i) => {
-            let selectedClass = userAnswers[index] === i ? 'active-option' : '';
+            let isChecked = userAnswers[index] === i ? 'checked' : '';
+            let extraClass = '';
+            let status = '';
+
+            if (isReviewMode) {
+                if (i === questions[index].ans) {
+                    extraClass = 'correct-answer';
+                    status = '✅ Correct';
+                } else if (userAnswers[index] === i) {
+                    extraClass = 'wrong-answer';
+                    status = '❌ Wrong';
+                }
+            }
+
             box.innerHTML += `
-            <label class="option-label ${selectedClass}" onclick="selectOption(${i})">
-                <input type="radio" name="opt" ${userAnswers[index] === i ? 'checked' : ''}>
-                <b>${opt}</b><br>
-                <small>${questions[index].options_te[i]}</small>
+            <label class="option-label ${extraClass}">
+                <div style="display:flex; justify-content:space-between;">
+                    <div><input type="radio" name="opt" ${isChecked} ${isReviewMode ? 'disabled' : ''} onclick="saveAnswer(${i})"> <b>${opt}</b></div>
+                    <div style="font-weight:bold;">${status}</div>
+                </div>
+                <div style="margin-left:30px; font-size:0.95rem; color:#555;">${questions[index].options_te[i]}</div>
             </label>`;
         });
+
+        updatePalette();
+        updateButtons();
     }
 
-    function selectOption(i) {
-        userAnswers[currentQIndex] = i;
-        loadQuestion(currentQIndex); // Refresh to show selection
+    function saveAnswer(i) {
+        if (!isReviewMode) userAnswers[currentQIndex] = i;
+        updatePalette();
     }
 
     function saveAndNext() {
         if (currentQIndex < questions.length - 1) loadQuestion(currentQIndex + 1);
-        else alert("Last Question!");
     }
 
     function clearResponse() {
-        userAnswers[currentQIndex] = null;
-        loadQuestion(currentQIndex);
+        if (!isReviewMode) {
+            userAnswers[currentQIndex] = null;
+            loadQuestion(currentQIndex);
+        }
+    }
+
+    function updatePalette() {
+        const box = document.getElementById('palette-box');
+        box.innerHTML = '';
+        userAnswers.forEach((ans, i) => {
+            let cls = (ans !== null) ? 'answered' : 'not-answered';
+            let active = (i === currentQIndex) ? 'current-q' : '';
+            box.innerHTML += `<div class="q-num ${cls} ${active}" onclick="loadQuestion(${i})">${i + 1}</div>`;
+        });
+    }
+
+    function updateButtons() {
+        document.getElementById('btn-clear').style.display = isReviewMode ? 'none' : 'block';
+        document.getElementById('btn-next').innerText = isReviewMode ? 'Next >' : 'Save & Next';
     }
 
     function submitExam() {
@@ -157,33 +295,32 @@
         let score = 0;
         questions.forEach((q, i) => { if(userAnswers[i] === q.ans) score++; });
         
-        let html = `<h2>Exam Result</h2>
-                    <h1>${score} / ${questions.length}</h1>
-                    <button class='btn btn-save' onclick='location.reload()'>Restart</button>
-                    <hr><h3>Review Answers:</h3>`;
-        
-        // Simple Review
-        questions.forEach((q, i) => {
-            let color = (userAnswers[i] === q.ans) ? 'green' : 'red';
-            html += `<div style='text-align:left; border-bottom:1px solid #ccc; padding:10px;'>
-                        <p>Q${i+1}: ${q.q_en} <b style='color:${color}'>${userAnswers[i] === q.ans ? "Correct" : "Wrong"}</b></p>
-                        <p>Answer: <b>${q.options_en[q.ans]}</b></p>
-                     </div>`;
-        });
-        
-        document.querySelector('.main-container').innerHTML = html;
-        document.querySelector('.main-container').style.overflowY = 'auto';
+        document.getElementById('score').innerText = score + " / " + questions.length;
+        let p = Math.round((score/questions.length)*100);
+        document.getElementById('percentage').innerText = p + "%";
+        document.getElementById('resultModal').style.display = 'flex';
+    }
+
+    function startReview() {
+        isReviewMode = true;
+        document.getElementById('resultModal').style.display = 'none';
+        document.getElementById('review-mode-badge').style.display = 'inline';
+        document.getElementById('btn-submit').style.display = 'none';
+        document.getElementById('btn-restart').style.display = 'block';
+        loadQuestion(0);
     }
 
     // Start
-    loadQuestion(0);
-    timerInterval = setInterval(() => {
-        let m = Math.floor(timeLeft / 60);
-        let s = timeLeft % 60;
-        document.getElementById('timer').innerText = m + ":" + (s < 10 ? "0" : "") + s;
-        if (timeLeft-- <= 0) submitExam();
-    }, 1000);
-
+    window.onload = function() {
+        loadQuestion(0);
+        timerInterval = setInterval(() => {
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            document.getElementById('timer').innerText = m + ":" + (s < 10 ? "0" : "") + s;
+            if (timeLeft-- <= 0) submitExam();
+        }, 1000);
+    };
 </script>
+
 </body>
 </html>
